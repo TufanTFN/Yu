@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CoreGlyph | Node Registry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .pane { display: none; } .pane.active { display: block; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.98); z-index: 100; align-items: center; justify-content: center; padding: 20px; }
+        .modal.active { display: flex; }
+        body { font-family: 'Inter', sans-serif; background: #f8fafc; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="no-scrollbar">
+
+    <nav class="bg-white/90 backdrop-blur-xl sticky top-0 z-50 border-b p-5 flex justify-between items-center shadow-sm">
+        <div onclick="h6()" class="text-2xl font-black tracking-tighter cursor-pointer">CORE<span class="text-blue-600 italic">GLYPH</span></div>
+        <div class="flex gap-7 text-slate-400">
+            <button onclick="nav('store')"><i class="fa-solid fa-search"></i></button>
+            <button onclick="nav('portal')"><i class="fa-solid fa-server"></i></button>
+            <button onclick="nav('info')"><i class="fa-solid fa-circle-info"></i></button>
+        </div>
+    </nav>
+
+    <section id="store" class="pane active">
+        <div class="bg-[#0F172A] text-white pt-20 pb-40 px-6 text-center rounded-b-[60px] shadow-2xl">
+            <h1 class="text-4xl font-black mb-4 tracking-tighter">Automated Identity.</h1>
+            <p class="text-slate-400 text-sm mb-10">Native .ng Support & GitHub DNS Automation.</p>
+            <div class="bg-white rounded-[32px] flex p-2 shadow-2xl max-w-md mx-auto">
+                <input id="q" type="text" placeholder="Search domain..." class="flex-1 p-5 text-slate-900 font-bold outline-none rounded-2xl">
+                <button onclick="doSearch()" class="bg-blue-600 text-white w-16 h-16 rounded-3xl shadow-lg active:scale-95 transition"><i class="fa-solid fa-bolt"></i></button>
+            </div>
+        </div>
+        <div id="results" class="max-w-md mx-auto -mt-24 px-4 space-y-4 pb-24"></div>
+    </section>
+
+    <section id="portal" class="pane p-6 pb-24">
+        <h2 class="text-3xl font-black mb-8">My Registry</h2>
+        <div class="bg-white p-10 rounded-[50px] shadow-xl border mb-10 text-center">
+            <input id="cEmail" placeholder="Owner Email" class="w-full p-6 bg-slate-50 rounded-3xl mb-5 font-bold outline-blue-600">
+            <button onclick="syncPortal()" class="w-full bg-[#0F172A] text-white py-6 rounded-3xl font-black uppercase text-xs">Sync Assets</button>
+        </div>
+        <div id="cList" class="space-y-4"></div>
+    </section>
+
+    <section id="info" class="pane p-6 pb-24 space-y-6">
+        <div class="bg-white p-10 rounded-[50px] border shadow-sm">
+            <h3 class="font-black text-2xl mb-4 text-blue-600">About Us</h3>
+            <p class="text-sm text-slate-500">CoreGlyph is an automated registry bridge connecting TRC20 blockchain settlements to instant DNS activation for GitHub Pages.</p>
+        </div>
+        <div class="bg-blue-600 text-white p-10 rounded-[50px] shadow-xl">
+            <h3 class="font-black text-xl mb-6">User Guide</h3>
+            <div class="space-y-4 text-xs font-bold">
+                <p>1. Search and buy node via USDT TRC20.</p>
+                <p>2. Paste your <b>username.github.io</b> target during checkout.</p>
+                <p>3. Once approved, the DNS is live. Add the domain to your GitHub Repo settings immediately.</p>
+            </div>
+        </div>
+        <div class="bg-white p-10 rounded-[50px] border shadow-sm">
+            <h3 class="font-black text-xs text-slate-400 mb-4 uppercase">Privacy & TOS</h3>
+            <p class="text-[11px] text-slate-500 leading-loose"><b>TOS:</b> 1-year registration. Final settlement via TRC20. <b>Privacy:</b> No cookies or tracking. Email used for verification only.</p>
+        </div>
+    </section>
+
+    <section id="admin" class="pane p-4 bg-slate-100 min-h-screen">
+        <div class="bg-white p-10 rounded-[55px] shadow-sm border mb-6 text-center">
+            <h2 class="text-[11px] font-black text-blue-600 mb-8 uppercase tracking-widest">Admin Command Center</h2>
+            <input type="password" id="aPass" placeholder="Admin Key" class="w-full border-2 p-5 rounded-3xl mb-4 font-mono text-center outline-blue-600 text-xl">
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="loadAdmin()" class="bg-blue-600 text-white py-5 rounded-3xl font-black text-[10px] uppercase">Reload</button>
+                <button onclick="openConfig()" class="bg-slate-900 text-white py-5 rounded-3xl font-black text-[10px] uppercase">Config</button>
+            </div>
+        </div>
+        <div id="aOrders" class="space-y-4"></div>
+    </section>
+
+    <div id="modal" class="modal">
+        <div class="bg-white p-12 rounded-[60px] w-full max-w-md shadow-2xl text-center">
+            <div id="mIcon" class="text-7xl text-blue-600 mb-8"></div>
+            <h3 id="mTitle" class="text-3xl font-black mb-4 tracking-tighter"></h3>
+            <p id="mBody" class="text-slate-500 text-sm mb-10 leading-relaxed"></p>
+            <div id="mInputBox" class="hidden mb-10"><div id="mInputWrap" class="space-y-4"></div></div>
+            <button id="mConfirm" class="w-full bg-blue-600 text-white py-6 rounded-[32px] font-black shadow-xl uppercase text-xs">Execute</button>
+            <button onclick="closeM()" class="w-full py-4 text-slate-300 font-bold text-[11px] uppercase mt-2">Dismiss</button>
+        </div>
+    </div>
+
+    <script>
+        const URL = "https://script.google.com/macros/s/AKfycbxbXkuSolrA4X_vQLW7LxQI_DbTw8eZ5q0wV_tvDMK31CzewamGbHM58-9OnedGcAyw/exec"; 
+        let sCount = 0, uWallet = "";
+
+        function h6() { sCount++; if(sCount==6){ sCount=0; nav('admin'); mPrompt('Secure Mode','Admin Console Unlocked.','fa-user-shield'); } setTimeout(()=>sCount=0,3000); }
+        function nav(id) { document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+        function mPrompt(t,b,i,p,f) { 
+            const m=document.getElementById('modal'); 
+            document.getElementById('mTitle').innerText=t; document.getElementById('mBody').innerHTML=b; 
+            document.getElementById('mIcon').innerHTML=`<i class="fa-solid ${i}"></i>`; 
+            document.getElementById('mInputBox').className=p?'mb-10':'hidden'; 
+            document.getElementById('mConfirm').onclick=()=>{if(f)f(); m.classList.remove('active');}; m.classList.add('active'); 
+        }
+        function closeM() { document.getElementById('modal').classList.remove('active'); }
+
+        async function doSearch() {
+            const name = document.getElementById('q').value; if(!name) return;
+            const r = await fetch(URL, {method:'POST', body:JSON.stringify({action:'SEARCH', name})});
+            const d = await r.json(); uWallet = d.wallet;
+            document.getElementById('results').innerHTML = d.results.map(i => `
+                <div class="bg-white p-8 rounded-[45px] flex justify-between items-center shadow-xl border">
+                    <div class="text-left"><b class="text-2xl font-black">${i.domain}</b><p class="text-blue-600 font-black text-sm mt-1">${i.price} USDT</p></div>
+                    ${i.available ? `<button onclick="buyInit('${i.domain}', ${i.price})" class="bg-blue-600 text-white px-8 py-4 rounded-3xl font-black text-[11px] uppercase shadow-lg">Buy</button>` : `<span class="text-slate-300 font-black text-[10px] uppercase">Taken</span>`}
+                </div>`).join('');
+        }
+
+        function buyInit(domain, price) {
+            const h = `<input id="buyEmail" placeholder="Email" class="w-full border-2 p-5 rounded-2xl font-bold"><input id="target" placeholder="username.github.io" class="w-full border-2 p-5 rounded-2xl font-bold">`;
+            document.getElementById('mInputWrap').innerHTML = h;
+            mPrompt('Configure Node', 'GitHub DNS activates automatically.', 'fa-bolt', true, async () => {
+                const r = await fetch(URL, {method:'POST', body:JSON.stringify({action:'PLACE_ORDER', domain, email: document.getElementById('buyEmail').value, type: 'GitHub', target: document.getElementById('target').value})});
+                const d = await r.json(); pay(d.orderId, price);
+            });
+        }
+
+        function pay(id, price) {
+            const h = `<div class="bg-[#0F172A] text-white p-8 rounded-[40px] text-left"><p class="text-[10px] text-blue-400 font-black uppercase mb-4 text-center tracking-widest">TRC20 Wallet</p><div class="bg-white/5 p-5 rounded-2xl border border-white/10 mb-8 font-mono text-[9px] break-all text-center">${uWallet}</div><input id="txh" placeholder="Paste TxHash" class="w-full p-5 bg-white text-slate-900 rounded-2xl font-bold text-sm text-center outline-none"></div>`;
+            document.getElementById('mInputWrap').innerHTML = h;
+            mPrompt('Settle '+price+' USDT', '', 'fa-shield-halved', true, async () => {
+                await fetch(URL, {method:'POST', body:JSON.stringify({action:'SUBMIT_TX', orderId:id, hash: document.getElementById('txh').value})});
+                mPrompt('Order Pending','Activation will complete after verification.','fa-satellite-dish');
+            });
+        }
+
+        async function syncPortal() {
+            const r = await fetch(URL, {method:'POST', body:JSON.stringify({action:'PORTAL_SYNC', email: document.getElementById('cEmail').value})});
+            const d = await r.json();
+            document.getElementById('cList').innerHTML = d.assets.map(a => `<div class="bg-white p-10 rounded-[50px] border shadow-lg"><b class="text-2xl font-black">${a[1]}</b><p class="text-green-500 font-black text-[10px] uppercase mt-1">${a[2]}</p></div>`).join('') || '<p class="text-center py-10 text-slate-400 font-bold">No nodes detected.</p>';
+        }
+
+        async function loadAdmin() {
+            const password = document.getElementById('aPass').value;
+            const r = await fetch(URL, {method:'POST', body:JSON.stringify({action:'ADMIN_LOAD', password})});
+            const d = await r.json(); if(d=="Unauthorized") return mPrompt('Denied','Check system key.','fa-lock');
+            document.getElementById('aOrders').innerHTML = d.orders.filter(o => o[4] === 'Verifying').map(o => `
+                <div class="bg-white p-8 rounded-[45px] border shadow-sm space-y-4 text-left">
+                    <div class="flex justify-between font-black text-sm"><span>${o[1]}</span><span class="text-blue-600 text-[9px] uppercase">GITHUB</span></div>
+                    <div class="text-[9px] text-slate-400 font-mono italic">Target: ${o[8]}</div>
+                    <div class="flex gap-2">
+                        <a href="https://tronscan.org/#/transaction/${o[5]}" target="_blank" class="flex-1 bg-slate-900 text-white text-center py-5 rounded-3xl font-black text-[10px]">SCAN</a>
+                        <button onclick="approve('${o[0]}')" class="flex-1 bg-green-600 text-white py-5 rounded-3xl font-black text-[10px]">ACTIVATE</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        function openConfig() {
+            const h = `<input id="nw" placeholder="Update USDT Wallet" class="w-full border-2 p-5 rounded-2xl font-bold"><input id="np" placeholder="Update Admin Key" class="w-full border-2 p-5 rounded-2xl font-bold">`;
+            document.getElementById('mInputWrap').innerHTML = h;
+            mPrompt('System Config', 'Manage wallet and password.', 'fa-sliders', true, async () => {
+                await fetch(URL, {method:'POST', body:JSON.stringify({action:'UPDATE_CONFIG', password: document.getElementById('aPass').value, newWallet: document.getElementById('nw').value, newPass: document.getElementById('np').value})});
+            });
+        }
+
+        async function approve(orderId) {
+            await fetch(URL, {method:'POST', body:JSON.stringify({action:'APPROVE', password: document.getElementById('aPass').value, orderId})});
+            loadAdmin();
+        }
+    </script>
+</body>
+</html>
